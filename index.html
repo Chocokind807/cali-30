@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HKDSE 數學科互動測驗系統</title>
+    <!-- 載入 MathJax 用於渲染 LaTeX 數學公式 -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --correct-bg: #dcfce7;
+            --correct-text: #15803d;
+            --incorrect-bg: #fee2e2;
+            --incorrect-text: #b91c1c;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 30px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            max-width: 680px;
+            width: 100%;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 12px;
+        }
+
+        .badge {
+            background-color: #e0e7ff;
+            color: var(--primary-color);
+            font-size: 0.85rem;
+            font-weight: 700;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        .question-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .canvas-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        canvas {
+            border: 1px solid #e5e7eb;
+            background-color: #fafafa;
+            border-radius: 12px;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 20px;
+        }
+
+        .option-btn {
+            padding: 14px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: 2px solid #e5e7eb;
+            background-color: #ffffff;
+            color: var(--text-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            text-align: left;
+        }
+
+        .option-btn:hover {
+            border-color: var(--primary-color);
+            background-color: #f5f3ff;
+            color: var(--primary-color);
+        }
+
+        .feedback {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: var(--correct-bg);
+            color: var(--correct-text);
+            border: 1px solid #bbf7d0;
+        }
+
+        .feedback.incorrect {
+            background-color: var(--incorrect-bg);
+            color: var(--incorrect-text);
+            border: 1px solid #fecaca;
+        }
+
+        .action-container {
+            margin-top: 25px;
+            text-align: right;
+        }
+
+        .next-btn {
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .next-btn:hover {
+            background-color: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+<div class="quiz-card">
+    <div class="quiz-header">
+        <span class="badge" id="topic-badge">HKDSE 歷年題型</span>
+        <span style="color: #6b7280; font-size: 0.9rem;" id="q-counter">題目 1</span>
+    </div>
+
+    <div class="question-title" id="question-text">
+        <!-- 題目將動態載入 -->
+    </div>
+
+    <div class="canvas-container">
+        <canvas id="geometryCanvas" width="360" height="220"></canvas>
+    </div>
+
+    <div class="options-grid" id="options-container">
+        <!-- 選項按鈕將動態載入 -->
+    </div>
+
+    <div id="feedback" class="feedback"></div>
+
+    <div class="action-container">
+        <button class="next-btn" onclick="nextQuestion()">下一題 →</button>
+    </div>
+</div>
+
+<script>
+    // 真實 HKDSE Paper 1 難度題庫
+    const questions = [
+        {
+            topic: "勾股定理與三角學",
+            title: "下圖中，\\( \\triangle ABC \\) 為直角三角形，\\( \\angle ABC = 90^\\circ \\)。若 \\( AB = 9 \\) 且 \\( BC = 12 \\)，求斜邊 \\( AC \\) 的長度。",
+            options: ["A. 13", "B. 15", "C. 18", "D. 21"],
+            answer: "B",
+            explanation: "根據勾股定理：\\( AC = \\sqrt{AB^2 + BC^2} = \\sqrt{9^2 + 12^2} = \\sqrt{81 + 144} = \\sqrt{225} = 15 \\)。",
+            draw: function(ctx) {
+                ctx.beginPath();
+                ctx.moveTo(60, 180);
+                ctx.lineTo(280, 180);
+                ctx.lineTo(60, 40);
+                ctx.closePath();
+                ctx.stroke();
+
+                // 直角符號
+                ctx.rect(60, 165, 15, 15);
+                ctx.stroke();
+
+                // 標記頂點與邊長
+                ctx.fillText("B", 45, 195);
+                ctx.fillText("C", 285, 195);
+                ctx.fillText("A", 45, 45);
+                ctx.fillText("9", 35, 115);
+                ctx.fillText("12", 160, 200);
+                ctx.fillText("AC = ?", 170, 100);
+            }
+        },
+        {
+            topic: "圓的幾何性質",
+            title: "下圖中，\\( O \\) 為圓心。\\( TA \\) 切圓於點 \\( A \\)。若 \\( OA = 5 \\) 且 \\( OT = 13 \\)，求切線 \\( TA \\) 的長度。",
+            options: ["A. 10", "B. 11", "C. 12", "D. 14"],
+            answer: "C",
+            explanation: "切線垂直於通過切點的半徑（\\( \\angle OAT = 90^\\circ \\)）。<br>在 \\( \\triangle OAT \\) 中，\\( TA = \\sqrt{OT^2 - OA^2} = \\sqrt{13^2 - 5^2} = \\sqrt{169 - 25} = 12 \\)。",
+            draw: function(ctx) {
+                // 畫圓
+                ctx.beginPath();
+                ctx.arc(100, 110, 50, 0, 2 * Math.PI);
+                ctx.stroke();
+
+                // 圓心 O
+                ctx.beginPath();
+                ctx.arc(100, 110, 3, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // 連接線段 O-A, A-T, O-T
+                ctx.beginPath();
+                ctx.moveTo(100, 110); // O
+                ctx.lineTo(100, 60);  // A
+                ctx.lineTo(280, 60);  // T
+                ctx.lineTo(100, 110); // O-T
+                ctx.stroke();
+
+                // 標記
+                ctx.fillText("O", 95, 130);
+                ctx.fillText("A", 95, 50);
+                ctx.fillText("T", 290, 65);
+                ctx.fillText("5", 80, 90);
+                ctx.fillText("13", 180, 110);
+                ctx.fillText("TA = ?", 180, 50);
+            }
+        },
+        {
+            topic: "直線方程",
+            title: "下圖所示為直線 \\( L \\)。\\( L \\) 通過點 \\( (0, 4) \\) 且其 \\( x \\) 軸截距為 \\( -3 \\)。求直線 \\( L \\) 的斜率。",
+            options: ["A. -4/3", "B. -3/4", "C. 3/4", "D. 4/3"],
+            answer: "D",
+            explanation: "已知兩點座標為 \\( (0, 4) \\) 與 \\( (-3, 0) \\)。<br>斜率 \\( m = \\frac{y_2 - y_1}{x_2 - x_1} = \\frac{4 - 0}{0 - (-3)} = \\frac{4}{3} \\)。",
+            draw: function(ctx) {
+                // 座標軸
+                ctx.beginPath();
+                ctx.moveTo(30, 140); ctx.lineTo(310, 140); // x-axis
+                ctx.moveTo(150, 20); ctx.lineTo(150, 200); // y-axis
+                ctx.stroke();
+
+                // 直線 L
+                ctx.beginPath();
+                ctx.strokeStyle = "#4f46e5";
+                ctx.lineWidth = 2.5;
+                ctx.moveTo(60, 200);
+                ctx.lineTo(220, 20);
+                ctx.stroke();
+
+                // 重置樣式
+                ctx.strokeStyle = "#333333";
+                ctx.lineWidth = 1.5;
+
+                // 標記
+                ctx.fillText("O", 155, 155);
+                ctx.fillText("(0, 4)", 155, 35);
+                ctx.fillText("(-3, 0)", 60, 130);
+                ctx.fillText("L", 225, 25);
+            }
+        }
+    ];
+
+    let currentQuestionIndex = 0;
+
+    function loadQuestion(index) {
+        const q = questions[index];
+
+        // 渲染文字與分類
+        document.getElementById('topic-badge').innerText = q.topic;
+        document.getElementById('q-counter').innerText = `題目 ${index + 1} / ${questions.length}`;
+        document.getElementById('question-text').innerHTML = q.title;
+
+        // 繪畫圖形
+        const canvas = document.getElementById('geometryCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 2;
+        ctx.font = '14px Segoe UI, sans-serif';
+        ctx.fillStyle = '#1f2937';
+        q.draw(ctx);
+
+        // 動態生成選項按鈕
+        const optionsContainer = document.getElementById('options-container');
+        optionsContainer.innerHTML = '';
+        q.options.forEach((optStr) => {
+            const optKey = optStr.charAt(0);
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = optStr;
+            btn.onclick = () => checkAnswer(optKey);
+            optionsContainer.appendChild(btn);
+        });
+
+        // 隱藏回饋欄
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.style.display = 'none';
+
+        // 刷新 MathJax 公式
+        if (window.MathJax) {
+            MathJax.typesetPromise();
+        }
+    }
+
+    function checkAnswer(selectedOption) {
+        const q = questions[currentQuestionIndex];
+        const feedbackEl = document.getElementById('feedback');
+        feedbackEl.style.display = 'block';
+
+        if (selectedOption === q.answer) {
+            feedbackEl.className = 'feedback correct';
+            feedbackEl.innerHTML = `<strong>恭喜，回答正確！</strong><br>${q.explanation}`;
+        } else {
+            feedbackEl.className = 'feedback incorrect';
+            feedbackEl.innerHTML = `<strong>回答錯誤！</strong>再試一次。<br>提示：請參考解析細節。`;
+        }
+
+        if (window.MathJax) {
+            MathJax.typesetPromise([feedbackEl]);
+        }
+    }
+
+    function nextQuestion() {
+        currentQuestionIndex = (currentQuestionIndex + 1) % questions.length;
+        loadQuestion(currentQuestionIndex);
+    }
+
+    // 初始化載入第一題
+    window.onload = () => loadQuestion(0);
+</script>
+
+</body>
+</html>
