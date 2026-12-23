@@ -1,0 +1,126 @@
+/* =========================================================================
+   CALI—30 DESIGN TOKENS — Flagship Dark-Purple Glass (60 / 30 / 10)
+   Linear / Apple Fitness / Whoop inspired
+   ========================================================================= */
+:root {
+  /* 60% Base Canvas */
+  --bg-void: #05030a;
+  --bg-deep: #0b0716;
+  --surface-0: #06040b;
+
+  /* 30% Glass Elevation Tiers */
+  --surface-1: rgba(17, 12, 29, 0.62);
+  --surface-2: rgba(24, 18, 42, 0.78);
+  --surface-3: rgba(19, 13, 34, 0.92);
+  --glass-bg: var(--surface-1);
+  --glass-bg-elevated: var(--surface-2);
+
+  /* Specular Highlights & Translucent Borders */
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(157, 110, 255, 0.46);
+  --specular-top: inset 0 1px 0 0 rgba(255, 255, 255, 0.09);
+  --specular-strong: inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+  --shadow-sm: 0 4px 20px -2px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 12px 38px -6px rgba(0, 0, 0, 0.52);
+  --shadow-lg: 0 24px 64px -12px rgba(0, 0, 0, 0.72);
+  --shadow-glow: 0 0 28px rgba(124, 58, 237, 0.24);
+
+  /* 10% Accent & Semantic Palette */
+  --accent: #9d6eff;
+  --accent-mid: #7c3aed;
+  --accent-soft: #c4a8ff;
+  --accent-grad: linear-gradient(135deg, #7c3aed 0%, #9d6eff 55%, #c4a8ff 100%);
+  --success: #34d399;
+  --success-grad: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+  --warn: #fbbf24;
+  --danger: #fb7185;
+
+  /* Typography */
+  --text-primary: #f5f3fa;
+  --text-secondary: #a79dbb;
+  --text-tertiary: #8c82a5;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing Rhythm (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Motion curves */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tab-pill: cubic-bezier(0.22, 1.1, 0.36, 1);
+  --ease-tab-content: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 9999px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 72% 44% at 50% -14%, rgba(124, 58, 237, 0.24), transparent 72%),
+    radial-gradient(ellipse 44% 38% at 88% 82%, rgba(91, 33, 182, 0.16), transparent 70%),
+    radial-gradient(ellipse 38% 30% at 10% 42%, rgba(139, 92, 246, 0.08), transparent 70%),
+    linear-gradient(180deg, var(--bg-void) 0%, var(--bg-deep) 100%);
+  background-attachment: fixed;
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+
+::selection {
+  background: rgba(139, 92, 246, 0.38);
+  color: var(--text-primary);
+}
+
+.mono { font-family: var(--font-mono); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+button, input, textarea, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(157, 110, 255, 0.26); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(157, 110, 255, 0.48); }
